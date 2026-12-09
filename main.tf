@@ -24,5 +24,15 @@ resource "azurerm_netapp_volume_bucket" "netapp_volume_buckets" {
       credentials_secret_name   = key_vault.value.credentials_secret_name
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
