@@ -57,6 +57,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.netapp_volume_buckets : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.volume_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.netapp_volume_buckets : (
         v.file_system_nfs_user == null || (v.file_system_nfs_user.group_id >= 0)
       )
     ])
@@ -108,8 +116,8 @@ EOT
         v.permissions == null || (contains(["ReadOnly", "ReadWrite"], v.permissions))
       )
     ])
-    error_message = "must be one of: ReadOnly, ReadWrite"
+    error_message = "must be one of: \"ReadOnly\", \"ReadWrite\""
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
